@@ -57,5 +57,14 @@ class JWT{
         $token = $this->encode($payload);
         return $setRefreshCookie = $this->setRefreshCookie($token);
     }
+
+    public function validateCookieToken($cookieToken): bool {
+        if (empty($cookieToken)) return false;
+        $payload = $this->decode($cookieToken);
+        if (!isset($payload['type']) || $payload['type'] !== 'refresh') {
+            return false;
+        }elseif(!isset($payload['expirationTime']) || ($payload['expirationTime'] < time())) return false;
+        return true;
+    }
 }
 ?>
