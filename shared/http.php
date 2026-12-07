@@ -22,27 +22,19 @@ class HttpValidation{
     public static function validateEmptiness($inputData): array|null{
         $errosFound = array();
         foreach($inputData as $key => $value){
-            if(empty($value)){
-                $errosFound[] = "$key is required";
-            }
+            if(empty($value)) $errosFound[] = "$key is required";
         }
-        if(!empty($errosFound)){
-            return HttpError::error("Validation Error", "Invalid input data", 400, $errosFound);
-        }
+        if(!empty($errosFound)) return $errosFound;
         return null;
     }
 
-    public function validateEmail($email): array|null{
-        if(!filter_var($email, FILTER_VALIDATE_EMAIL)){
-            return HttpError::error("Validation Error", "Invalid email format", 400);
-        }
+    public static function validateEmail($email): string|null{
+        if(!filter_var($email, FILTER_VALIDATE_EMAIL)) return "Invalid Email: Please provide a valid email address";
         return null;
     }
 
-    public function validatePassword($password): array|null{
-        if(strlen($password) < 6){
-            return HttpError::error("Validation Error", "Password must be at least 6 characters long", 400);
-        }
+    public static function validatePassword($password): string|null{
+        if(strlen($password) < 6) return "Invalid Password: Password must be at least 6 characters long";
         return null;
     }
 }

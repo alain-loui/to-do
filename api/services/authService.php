@@ -31,7 +31,8 @@ class AuthService{
                     "email" => $user->email,
                     "type" => "access",
                 );
-                return $this->jwt->issueRefreshToken($payLoad) ?? false;
+                $token = $this->jwt->encode($payLoad);
+                return $this->jwt->issueRefreshCookie($payLoad, "refresh") ?? false;
             }else{
                 Logger::log("Invalid password for user: " . $userData->email);
                 return false;
