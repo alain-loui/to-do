@@ -40,7 +40,7 @@ class JWT{
 
         return setcookie('refresh_token', $refreshToken, [
             'expires'  => time() + $ttlSeconds,
-            'path'     => '/api',
+            'path'     => 'to-do/endpoints/api',
             'domain'   => '',
             'secure'   => $isHttps,
             'httponly' => true,
@@ -52,11 +52,10 @@ class JWT{
         return $this->setRefreshCookie('', -3600);
     }
 
-    public function issueRefreshToken($payload): bool{
+    public function issueRefreshCookie($payload, $type = "access"): bool {
         $payload['type'] = 'refresh';
         $token = $this->encode($payload);
-        Logger::log("Issued refresh token: $token");
-        return $this->setRefreshCookie($token);
+        return $setRefreshCookie = $this->setRefreshCookie($token);
     }
 }
 ?>
