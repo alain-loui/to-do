@@ -11,7 +11,7 @@ function e(mixed $value): string
     return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
 }
 
-function redirect(string $url): never
+function redirect(string $url): void
 {
     header('Location: ' . $url);
     exit;
@@ -31,7 +31,7 @@ function flash_get(): ?array
 
 function current_user(): ?array
 {
-    return !empty($_SESSION['token']) ? ($_SESSION['user'] ?? null) : null;
+    return !empty($_COOKIE[AUTH_COOKIE]) ? ($_SESSION['user'] ?? null) : null;
 }
 
 function require_login(): array
@@ -51,10 +51,10 @@ function require_guest(): void
     }
 }
 
-function sign_in_locally(string $token, array $user): void
+/** The login token itself lives only in the HttpOnly cookie; the session just keeps name and email for display. */
+function sign_in_locally(array $user): void
 {
     session_regenerate_id(true);
-    $_SESSION['token'] = $token;
     $_SESSION['user'] = $user;
 }
 
@@ -62,6 +62,26 @@ function sign_out_locally(): void
 {
     $_SESSION = [];
     session_regenerate_id(true);
+    drop_auth_cookie();
+}
+
+function cookie_options(int $expires): array
+{
+    return [
+        'expires' => $expires,
+        'path' => '/',
+        'secure' => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'),
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ];
+}
+
+function drop_auth_cookie(): void
+{
+    if (!headers_sent()) {
+        setcookie(AUTH_COOKIE, '', cookie_options(time() - 3600));
+    }
+    unset($_COOKIE[AUTH_COOKIE]);
 }
 
 function csrf_token(): string

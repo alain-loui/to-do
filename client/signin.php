@@ -11,8 +11,8 @@ if (is_post()) {
     $email = trim($_POST['email'] ?? '');
     $res = api('POST', 'auth/login.php', ['email' => $email, 'password' => $_POST['password'] ?? ''], false);
 
-    if ($res['ok'] && $res['token']) {
-        sign_in_locally($res['token'], $res['data']);
+    if ($res['ok'] && $res['data']) {
+        sign_in_locally($res['data']);
         redirect('dashboard.php');
     }
     $error = api_error_text($res);

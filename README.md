@@ -10,20 +10,20 @@ PHP task manager: a JSON API (`api/`) and a PHP frontend (`client/`) that talks 
 4. The token secret is in `shared/config.php`. Change it before deploying. `shared/configTemplate.php` is the template.
 5. Open http://localhost/to-do/client/
 
-If the project is not at `htdocs/to-do`, change `API_BASE` in `client/config.php`.
+If the project is not at `htdocs/to-do`, change `API_BASE` in `client/config.php`. The client-to-API request uses `file_get_contents()` with an HTTP stream context; the browser token remains in an HttpOnly cookie and is forwarded by PHP to the API.
 
-Needs PHP 8.1 or newer with PDO MySQL and cURL (both are on in XAMPP).
+Needs PHP 8.0 or newer with PDO MySQL and `allow_url_fopen` enabled. The client uses PHP’s built-in HTTP stream wrapper, so the cURL extension is not required.
 
 ## API
 
-Base: `/to-do/api/endpoints`. Protected routes need `Authorization: Bearer <token>`. Errors look like
+Base: `/to-do/api/endpoints`. Login sets an HttpOnly cookie named `todo_token` (JavaScript cannot read it, and it is not in the response body); protected routes read that cookie, so Postman and browsers just send it back. Errors look like
 `{"error": "...", "message": "...", "status": 400, "details": {...}}`.
 
 | Method | Path | Body | Notes |
 |---|---|---|---|
 | POST | `auth/signup.php` | name, email, password | |
-| POST | `auth/login.php` | email, password | returns `token` |
-| POST | `auth/logout.php` | | client discards the token |
+| POST | `auth/login.php` | email, password | sets the `todo_token` cookie |
+| POST | `auth/logout.php` | | clears the cookie |
 | GET | `profile/view.php` | | |
 | PUT | `profile/update.php` | name, email | |
 | DELETE | `profile/delete.php` | | also removes the user's tasks |
