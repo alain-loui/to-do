@@ -12,18 +12,18 @@ PHP task manager: a JSON API (`api/`) and a PHP frontend (`client/`) that talks 
 
 If the project is not at `htdocs/to-do`, change `API_BASE` in `client/config.php`.
 
-Needs PHP 8.0 or newer with PDO MySQL and cURL (both are on in XAMPP).
+Needs PHP 8.1 or newer with PDO MySQL and cURL (both are on in XAMPP).
 
 ## API
 
-Base: `/to-do/api/endpoints`. Login sets an HttpOnly cookie named `todo_token` (JavaScript cannot read it, and it is not in the response body); protected routes read that cookie, so Postman and browsers just send it back. Errors look like
+Base: `/to-do/api/endpoints`. Protected routes need `Authorization: Bearer <token>`. Errors look like
 `{"error": "...", "message": "...", "status": 400, "details": {...}}`.
 
 | Method | Path | Body | Notes |
 |---|---|---|---|
 | POST | `auth/signup.php` | name, email, password | |
-| POST | `auth/login.php` | email, password | sets the `todo_token` cookie |
-| POST | `auth/logout.php` | | clears the cookie |
+| POST | `auth/login.php` | email, password | returns `token` |
+| POST | `auth/logout.php` | | client discards the token |
 | GET | `profile/view.php` | | |
 | PUT | `profile/update.php` | name, email | |
 | DELETE | `profile/delete.php` | | also removes the user's tasks |

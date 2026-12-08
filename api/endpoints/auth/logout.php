@@ -1,7 +1,6 @@
 <?php
 require_once __DIR__ . '/../../../shared/http.php';
-require_once __DIR__ . '/../../../shared/auth.php';
 Http::init(['POST']);
 
-clearAuthCookie();
+// Tokens are stateless: logging out means the client discards its token.
 Http::send(['message' => 'Logged out successfully', 'status' => 200], 200);

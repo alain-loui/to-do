@@ -1,6 +1,4 @@
 <?php
-require_once __DIR__ . '/config.php';
-
 class ApiException extends Exception
 {
     public string $error;
@@ -20,14 +18,9 @@ class Http
     public static function init(array $allowedMethods): void
     {
         header('Content-Type: application/json; charset=utf-8');
-        $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
-        if ($origin !== '' && in_array($origin, ALLOWED_ORIGINS, true)) {
-            header('Access-Control-Allow-Origin: ' . $origin);
-            header('Access-Control-Allow-Credentials: true');
-            header('Vary: Origin');
-        }
+        header('Access-Control-Allow-Origin: *');
         header('Access-Control-Allow-Methods: ' . implode(', ', $allowedMethods) . ', OPTIONS');
-        header('Access-Control-Allow-Headers: Content-Type');
+        header('Access-Control-Allow-Headers: Content-Type, Authorization');
 
         set_exception_handler(function (Throwable $e) {
             if ($e instanceof ApiException) {
@@ -66,14 +59,14 @@ class Http
         return $data;
     }
 
-    public static function send(array $data, int $status = 200): void
+    public static function send(array $data, int $status = 200): never
     {
         http_response_code($status);
         echo json_encode($data);
         exit;
     }
 
-    public static function fail(string $error, string $message, int $status, array $details = []): void
+    public static function fail(string $error, string $message, int $status, array $details = []): never
     {
         self::send([
             'error' => $error,

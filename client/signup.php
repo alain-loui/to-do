@@ -18,8 +18,8 @@ if (is_post()) {
         $res = api('POST', 'auth/signup.php', ['name' => $old['name'], 'email' => $old['email'], 'password' => $password], false);
         if ($res['ok']) {
             $login = api('POST', 'auth/login.php', ['email' => $old['email'], 'password' => $password], false);
-            if ($login['ok'] && $login['data']) {
-                sign_in_locally($login['data']);
+            if ($login['ok'] && $login['token']) {
+                sign_in_locally($login['token'], $login['data']);
                 flash_set('success', 'Your account is ready.');
                 redirect('dashboard.php');
             }
