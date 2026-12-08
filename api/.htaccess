@@ -1,0 +1,3 @@
+# Lets PHP see the Authorization header when running under Apache (XAMPP)
+RewriteEngine On
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

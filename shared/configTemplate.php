@@ -1,4 +1,4 @@
 <?php
-//this is config.php template file, please rename it to config.php and add your JWT secret key
-$JWT_SECRET_KEY = "your-jwt-secret-key";
-?>
+// Copy this file to config.php and put your own secret in it.
+define('JWT_SECRET_KEY', 'change-me-to-a-long-random-string');
+define('JWT_TTL', 28800);

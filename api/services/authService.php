@@ -1,70 +1,59 @@
 <?php
-include_once("../repositories/userRepo.php");
-include("../../shared/logger.php");
-include_once("../../shared/jwt.php");
-include_once("../models/userModels.php");
+require_once __DIR__ . '/../repositories/userRepo.php';
+require_once __DIR__ . '/../../shared/jwt.php';
+require_once __DIR__ . '/../../shared/http.php';
 
-
-class AuthService{
-    private UserRepository $userRepo;
+class AuthService
+{
+    private UserRepository $users;
     private JWT $jwt;
 
-    public function __construct(UserRepository $userRepo, JWT $jwt){
-        $this->userRepo = $userRepo;
+    public function __construct(UserRepository $users, JWT $jwt)
+    {
+        $this->users = $users;
         $this->jwt = $jwt;
     }
 
-    public function login(UserLoginModel $userData): string|bool{
-        try{
-            $user = $this->userRepo->findByEmail($userData->email);
+    public function signUp(array $data): array
+    {
+        $name = trim((string)($data['name'] ?? ''));
+        $email = strtolower(trim((string)($data['email'] ?? '')));
+        $password = $data['password'] ?? '';
 
-            if(gettype($user) === 'string'){
-                Logger::log("Error finding user by email: $user");
-                return false;
-            }
+        HttpValidation::assert([
+            'name' => HttpValidation::name($name),
+            'email' => HttpValidation::email($email),
+            'password' => HttpValidation::password($password),
+        ]);
 
-            if(empty($user)){
-                return "User not found";
-            }elseif($user && password_verify($userData->password, $user->passwordHash)){
-                $payLoad = array(
-                    "id" => $user->id,
-                    "email" => $user->email,
-                    "type" => "access",
-                );
-                $token = $this->jwt->encode($payLoad);
-                return $this->jwt->issueRefreshCookie($payLoad, "refresh") ?? false;
-            }else{
-                Logger::log("Invalid password for user: " . $userData->email);
-                return false;
-            }
+        if ($this->users->emailTaken($email)) {
+            throw new ApiException('Conflict', 'An account with this email already exists', 409);
         }
-        catch(Exception $e){
-            return $e->getMessage();
-        }
+
+        $id = $this->users->create($name, $email, password_hash($password, PASSWORD_DEFAULT));
+        return ['id' => $id, 'name' => $name, 'email' => $email];
     }
 
-    public function signUp(UserSignUpModel $userData): bool|string{
-        try{
-            $userData->passwordHash = password_hash($userData->password, PASSWORD_DEFAULT);
-            $result = $this->userRepo->create($userData);
-            if(gettype($result) === 'string'){
-                Logger::log("Error signing up user: $result");
-                return false;
-            }
-            return $result;
-        }
-        catch(Exception $e){
-            return $e->getMessage();
-        }
-    }
+    /** @return array{token: string, user: array} */
+    public function login(array $data): array
+    {
+        $email = strtolower(trim((string)($data['email'] ?? '')));
+        $password = $data['password'] ?? '';
 
-    public function Logout($userId): bool{
-        try{
-            return $this->userRepo->removeUserToken($userId);
+        HttpValidation::assert([
+            'email' => HttpValidation::email($email),
+            'password' => HttpValidation::password($password),
+        ]);
+
+        $user = $this->users->findByEmail($email);
+        if (!$user || !password_verify($password, $user['passwordHash'])) {
+            throw new ApiException('Invalid Credentials', 'The email or password you entered is incorrect', 401);
         }
-        catch(Exception $e){
-            return false;
-        }
+
+        $token = $this->jwt->encode(['id' => (int)$user['id'], 'name' => $user['name']], JWT_TTL);
+        return [
+            'token' => $token,
+            'user' => ['id' => (int)$user['id'], 'name' => $user['name'], 'email' => $user['email']],
+        ];
     }
 }
-?>

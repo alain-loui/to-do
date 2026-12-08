@@ -1,6 +1,7 @@
 <?php
-include_once("../../shared/jwt.php");
-include_once("../../shared/config.php");
+require_once __DIR__ . "/../../../shared/jwt.php";
+require_once __DIR__ . "/../../../shared/config.php";
+require_once __DIR__ . "/../../../shared/logger.php";
 
 header("Content-Type: application/json; charset=utf-8");
 
@@ -26,7 +27,7 @@ if(!isset($payLoad['type']) || $payLoad['type'] !== 'refresh'){
     exit;
 }
 
-unset($payLoad['type'], $payLoad['expirationTime']);
+//unset($payLoad['type'], $payLoad['expirationTime']);
 
 $newAccessToken = $jwt->encode($payLoad);
 $cookieIssued = $jwt->issueRefreshCookie($payLoad, "refresh");
