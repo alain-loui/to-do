@@ -1,59 +1,47 @@
 <?php
-include_once("../repositories/userRepo.php");
-include("../../shared/logger.php");
-include_once("../models/userModels.php");
+require_once __DIR__ . '/../repositories/userRepo.php';
+require_once __DIR__ . '/../../shared/http.php';
 
+class UserService
+{
+    private UserRepository $users;
 
-class UserService{
-    private UserRepository $userRepo;
-    public function __construct(UserRepository $userRepo){
-        $this->userRepo = $userRepo;
+    public function __construct(UserRepository $users)
+    {
+        $this->users = $users;
     }
 
-    public function createUser(UserSignUpModel $userData): bool{
-        $result = $this->userRepo->create($userData);
-        if(gettype($result) === 'string'){
-            Logger::log("Error creating user: $result");
-            return false;
+    public function get(int $id): array
+    {
+        $user = $this->users->findById($id);
+        if (!$user) {
+            throw new ApiException('Not Found', 'User not found', 404);
         }
-        return true;
+        return $user;
     }
 
-    public function updateUser(UserUpdateModel $userData): bool{
-        $result =  $this->userRepo->update($userData);
-        if(gettype($result) === 'string'){
-            Logger::log("Error updating user: $result");
-            return false;
+    public function update(int $id, array $data): array
+    {
+        $name = trim((string)($data['name'] ?? ''));
+        $email = strtolower(trim((string)($data['email'] ?? '')));
+
+        HttpValidation::assert([
+            'name' => HttpValidation::name($name),
+            'email' => HttpValidation::email($email),
+        ]);
+
+        if ($this->users->emailTaken($email, $id)) {
+            throw new ApiException('Conflict', 'Another account already uses this email', 409);
         }
-        return true;
+
+        $this->users->update($id, $name, $email);
+        return $this->get($id);
     }
 
-    public function deleteUser($id): bool{
-        $result = $this->userRepo->delete($id);
-        if(gettype($result) === 'string'){
-            Logger::log("Error deleting user: $result");
-            return false;
+    public function delete(int $id): void
+    {
+        if (!$this->users->delete($id)) {
+            throw new ApiException('Not Found', 'User not found', 404);
         }
-        return true;
-    }
-
-    public function getUserById($id): UserModel|bool{
-        $result = $this->userRepo->findById($id);
-        if(gettype($result) === 'string'){
-            Logger::log("Error finding user by ID: $result");
-            return false;
-        }
-        return $result;
-    }
-
-    public function getUserByEmail($email): UserModel|bool{
-        $result = $this->userRepo->findByEmail($email);
-        if(gettype($result) === 'string'){
-            Logger::log("Error finding user by email: $result");
-            return false;
-        }
-        return $result;
     }
 }
-
-?>

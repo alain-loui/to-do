@@ -1,0 +1,1 @@
+# Nothing needed here: login uses an HttpOnly cookie, not an Authorization header.
