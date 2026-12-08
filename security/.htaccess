@@ -1,0 +1,2 @@
+# Security helper files are included by PHP; they are not public endpoints.
+Require all denied
